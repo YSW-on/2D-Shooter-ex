@@ -5,7 +5,7 @@ import pygame
 
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
-    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY, COMBO_STEP, COMBO_MAX_MULTIPLIER,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -53,6 +53,7 @@ class Game:
         self.all_sprites.add(self.player)
         self.score = 0
         self.lives = START_LIVES
+        self.combo = 0
         self.game_over = False
 
     # ---------------- 입력 ----------------
@@ -105,18 +106,27 @@ class Game:
         for i in kill_enemies_dict.values():
             kill_enemies_set.update(i)
 
-        self.score= self.score+len(kill_enemies_set)*SCORE_PER_ENEMY
+        for _ in kill_enemies_set:
+            self.combo += 1
+            self.score += SCORE_PER_ENEMY * self.combo_multiplier()
 
         collided_enemies = pygame.sprite.spritecollide(self.player, self.enemies, True)
         self.lives -= len(collided_enemies)
+        if collided_enemies:
+            self.combo = 0
 
         for enemy in list(self.enemies):
             if enemy.rect.top > HEIGHT:
                 enemy.kill()
                 self.lives -= 1
+                self.combo = 0
 
         if self.lives <= 0:
             self.end_game()
+
+    def combo_multiplier(self):
+        """콤보 0~4 는 x1, 5~9 는 x2, 10 이상은 x3."""
+        return min(1 + self.combo // COMBO_STEP, COMBO_MAX_MULTIPLIER)
 
     def end_game(self):
         self.game_over = True
@@ -141,6 +151,9 @@ class Game:
         self.screen.blit(self.hud_shade, (0, 0))
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
+        if self.combo >= 2 and not self.game_over:
+            self.draw_text(f"COMBO {self.combo} (x{self.combo_multiplier()})",
+                           self.font, YELLOW, midtop=(WIDTH // 2, 54))
         if self.game_over:
             self.draw_game_over()
         pygame.display.flip()
