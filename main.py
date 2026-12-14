@@ -49,6 +49,7 @@ class Game:
         self.all_sprites = pygame.sprite.Group()
         self.bullets = pygame.sprite.Group()
         self.enemies = pygame.sprite.Group()
+        self.enemy_bullets = pygame.sprite.Group()
         self.player = Player()
         self.all_sprites.add(self.player)
         self.score = 0
@@ -100,6 +101,14 @@ class Game:
         self.bullets.update()
         self.enemies.update()
 
+        now = pygame.time.get_ticks()
+        for enemy in self.enemies:
+            laser = enemy.try_shoot(now)
+            if laser is not None:
+                self.enemy_bullets.add(laser)
+                self.all_sprites.add(laser)
+        self.enemy_bullets.update()
+
         kill_enemies_dict = pygame.sprite.groupcollide(self.bullets, self.enemies, True, True)
         kill_enemies_set = set()
         for i in kill_enemies_dict.values():
@@ -109,6 +118,9 @@ class Game:
 
         collided_enemies = pygame.sprite.spritecollide(self.player, self.enemies, True)
         self.lives -= len(collided_enemies)
+
+        hit_lasers = pygame.sprite.spritecollide(self.player, self.enemy_bullets, True)
+        self.lives -= len(hit_lasers)
 
         for enemy in list(self.enemies):
             if enemy.rect.top > HEIGHT:

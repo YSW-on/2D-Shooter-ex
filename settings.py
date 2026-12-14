@@ -38,6 +38,9 @@ BULLET_SPEED = 10
 ENEMY_SPEED_MIN = 2
 ENEMY_SPEED_MAX = 4
 ENEMY_SPAWN_MS = 700  # 몇 밀리초마다 적이 하나씩 나타나는가
+ENEMY_BULLET_FRAME = ("laser-bolts.png", (6, 7, 5, 5), 2)  # 10 x 10, 위쪽 줄의 둥근 탄
+ENEMY_BULLET_SPEED = 5
+ENEMY_FIRE_MS = 1500  # 큰 적이 몇 밀리초마다 레이저를 쏘는가
 
 # 게임 규칙
 START_LIVES = 3

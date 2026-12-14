@@ -9,6 +9,7 @@ from settings import (
     PLAYER_FRAME, BULLET_FRAME, ENEMY_FRAMES,
     BACKGROUND_IMAGE, CLOUDS_IMAGE, BACKGROUND_SCALE, BACKGROUND_SPEED, CLOUDS_SPEED,
     PLAYER_SPEED, BULLET_SPEED, ENEMY_SPEED_MIN, ENEMY_SPEED_MAX,
+    ENEMY_BULLET_FRAME, ENEMY_BULLET_SPEED, ENEMY_FIRE_MS,
 )
 
 _image_cache = {}
@@ -94,10 +95,36 @@ class Enemy(pygame.sprite.Sprite):
 
     def __init__(self):
         super().__init__()
-        self.image = load_frame(*random.choice(ENEMY_FRAMES))
+        frame = random.choice(ENEMY_FRAMES)
+        self.image = load_frame(*frame)
         x = random.randint(0, WIDTH - self.image.get_width())
         self.rect = self.image.get_rect(bottomleft=(x, 0))
         self.speed = random.randint(ENEMY_SPEED_MIN, ENEMY_SPEED_MAX)
+        self.can_shoot = frame[0] == "enemy-big.png"  # 큰 적만 레이저를 쏜다
+        self.last_shot = pygame.time.get_ticks()
 
     def update(self):
         self.rect.y += self.speed
+    def try_shoot(self, now):
+        """쏠 때가 되었으면 EnemyBullet 을, 아니면 None 을 돌려준다."""
+        if not self.can_shoot or self.rect.top < 0:
+            return None
+        if now - self.last_shot < ENEMY_FIRE_MS:
+            return None
+        self.last_shot = now
+        return EnemyBullet(self.rect.centerx, self.rect.bottom)
+
+
+class EnemyBullet(pygame.sprite.Sprite):
+    """큰 적이 쏜 레이저. 아래로 날아간다."""
+
+    def __init__(self, x, y):
+        super().__init__()
+        self.image = load_frame(*ENEMY_BULLET_FRAME)
+        self.rect = self.image.get_rect(midtop=(x, y))
+
+    def update(self):
+        self.rect.y += ENEMY_BULLET_SPEED
+
+        if self.rect.top > HEIGHT:
+            self.kill()
