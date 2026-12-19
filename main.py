@@ -6,7 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
-    WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
+    WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE, DIFFICULTY_SPAWN_MS,
 )
 from entities import Background, Player, Enemy
 
@@ -34,7 +34,7 @@ class Game:
         self.clock = pygame.time.Clock()
         self.font = pygame.font.Font(None, 32)
         self.big_font = pygame.font.Font(None, 72)
-        pygame.time.set_timer(SPAWN_ENEMY, ENEMY_SPAWN_MS)
+        self.difficulty = "Normal"
         self.background = Background()
         self.hud_shade = pygame.Surface((WIDTH, 44), pygame.SRCALPHA)
         self.hud_shade.fill(HUD_SHADE)
@@ -54,6 +54,14 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        pygame.time.set_timer(SPAWN_ENEMY, 0)
+        pygame.event.clear(SPAWN_ENEMY)
+
+        if not self.on_title:
+            pygame.time.set_timer(
+            SPAWN_ENEMY,
+            DIFFICULTY_SPAWN_MS[self.difficulty]
+            )
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -81,7 +89,13 @@ class Game:
 
     def handle_title_event(self, event):
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE:
+            if event.key == pygame.K_1:
+                self.difficulty = "Easy"
+            elif event.key == pygame.K_2:
+                self.difficulty = "Normal"
+            elif event.key == pygame.K_3:
+                self.difficulty = "Hard"
+            elif event.key == pygame.K_SPACE:
                 self.on_title = False
                 self.reset()
             elif event.key == pygame.K_ESCAPE:
@@ -155,6 +169,8 @@ class Game:
             self.draw_text(line, self.font, WHITE, center=(cx, 370 + i * 34))
         if pygame.time.get_ticks() // 500 % 2 == 0:
             self.draw_text("Press SPACE to start", self.font, YELLOW, center=(cx, 540))
+        self.draw_text("1: Easy / 2: Normal / 3: Hard",self.font, WHITE, center=(cx, 330))
+        self.draw_text(f"Selected: {self.difficulty}",self.font, YELLOW, center=(cx, 505))
 
     def draw_game_over(self):
         cx = WIDTH // 2

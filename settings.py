@@ -38,6 +38,11 @@ BULLET_SPEED = 10
 ENEMY_SPEED_MIN = 2
 ENEMY_SPEED_MAX = 4
 ENEMY_SPAWN_MS = 700  # 몇 밀리초마다 적이 하나씩 나타나는가
+DIFFICULTY_SPAWN_MS = {
+    "Easy": 1000,
+    "Normal": ENEMY_SPAWN_MS,
+    "Hard": 450
+}
 
 # 게임 규칙
 START_LIVES = 3
