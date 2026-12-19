@@ -116,6 +116,7 @@ class Game:
                 self.lives -= 1
 
         if self.lives <= 0:
+            self.lives = 0  # 한 프레임에 생명이 여러 번 줄어도 음수로 표시되지 않게
             self.end_game()
 
     def end_game(self):
